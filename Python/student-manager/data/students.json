@@ -1,0 +1,32 @@
+[
+    {
+        "id": 1,
+        "name": "Trupti",
+        "age": 21,
+        "marks": 92.0
+    },
+    {
+        "id": 2,
+        "name": "Shweta",
+        "age": 22,
+        "marks": 91.0
+    },
+    {
+        "id": 3,
+        "name": "Kadambari",
+        "age": 22,
+        "marks": 91.0
+    },
+    {
+        "id": 4,
+        "name": "Snehal",
+        "age": 22,
+        "marks": 92.0
+    },
+    {
+        "id": 5,
+        "name": "Mayuri",
+        "age": 19,
+        "marks": 90.0
+    }
+]

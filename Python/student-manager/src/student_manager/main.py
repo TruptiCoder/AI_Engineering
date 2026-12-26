@@ -1,4 +1,4 @@
-
+from pathlib import Path
 from student_manager.manager import (
     add_student,
     get_all_students,
@@ -8,6 +8,10 @@ from student_manager.manager import (
     delete_student,
 )
 from student_manager.exceptions import ValidationError
+from student_manager.csv_handler import (
+    export_students,
+    import_students
+)
 
 def get_integer(prompt: str) -> int:
     while True:
@@ -34,6 +38,8 @@ def display_menu():
     print("3. Search Student")
     print("4. Update Student")
     print("5. Delete Student")
+    print("6. Export Students to CSV")
+    print("7. Import Students from CSV")
     print("0. Exit")
     print("=" * 40)
 
@@ -143,6 +149,25 @@ def delete_student_cli():
         print("Student not found.")
 
 
+def export_students_cli():
+    csv_file = export_students()
+    print(f"Students exported successfully: {csv_file}")
+
+
+def import_students_cli():
+    csv_path = input("Enter CSV file path: ").strip()
+
+    try:
+        count = import_students(Path(csv_path))
+        print(f"Successfully imported {count} students.")
+
+    except FileNotFoundError:
+        print("CSV file not found.")
+
+    except (ValueError, TypeError) as e:
+        print(f"Import failed: {e}")
+
+
 def main():
     while True:
         display_menu()
@@ -164,6 +189,12 @@ def main():
 
             elif choice == "5":
                 delete_student_cli()
+            
+            elif choice == "6":
+                export_students_cli()
+
+            elif choice == "7":
+                import_students_cli()
 
             elif choice == "0":
                 print("Thank you for using Student Record Manager!")
