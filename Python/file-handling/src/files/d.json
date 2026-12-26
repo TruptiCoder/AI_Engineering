@@ -1,0 +1,13 @@
+{
+  "name": "Trupti",
+  "age": 21,
+  "City": "Pune",
+  "Skills": [
+    "Java",
+    "Python",
+    "Javascript",
+    "Typesript",
+    "Node.js",
+    "React.js"
+  ]
+}
