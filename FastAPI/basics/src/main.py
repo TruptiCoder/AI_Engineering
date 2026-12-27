@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Path
+from fastapi import FastAPI, HTTPException, Path, Query
 import json
 
 app = FastAPI(
@@ -55,3 +55,61 @@ def load_data(filename: str):
         raise HTTPException(404, "File does not exist!")
     except(Exception):
         raise HTTPException(500, 'Some error occured in server!')
+
+@app.get('/filter')
+def filter_students(course: str = Query(None)):
+    '''
+    Filter students by different parameters
+    Args:
+        course: name of the course default is None
+    Returns:
+        Students filtered by specific course
+    '''
+    data = load_data('students.json')
+    filtered = {}
+    
+    if not course:
+        return data
+    
+    for student_id, info in data.items():
+        if info['course'].lower() == course.lower():
+            filtered[student_id] = info
+    
+    if(len(filtered) == 0):
+        raise HTTPException(404, f'No students found for course {course}')
+    return filtered
+
+SORT_FIELDS = ['marks', 'age', 'name']
+SORT_ORDER = ['asc', 'desc']
+
+@app.get('/sort')
+def sort_students(
+    sort_by: str = Query('marks'),
+    order: str = Query('asc')
+):
+    '''
+    Sorts by fields like marks, age, name and order
+    Args:
+        sort_by: field to be sorted by
+        order: order like asc or dsc
+    Returns:
+        students sorted and ordered by specific field
+    '''
+    if sort_by not in SORT_FIELDS:
+        raise HTTPException(400, f"Invalid sort by {sort_by}, Choose from {SORT_FIELDS}")
+    
+    if order not in SORT_ORDER:
+        raise HTTPException(400, f"Invalid order {order}, Choose from {SORT_ORDER}")
+    
+    data = load_data('students.json')
+    students = []
+    
+    for student_id, info in data.items():
+        info['id'] = student_id
+        students.append(info)
+        
+    reverse = order == 'desc'
+    sorted_students = sorted(students, key=lambda s: s[sort_by], reverse=reverse)
+    
+    return sorted_students
+        
