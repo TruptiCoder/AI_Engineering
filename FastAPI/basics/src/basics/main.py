@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Path
 import json
 
 app = FastAPI(
@@ -25,7 +25,7 @@ def show_students():
     return load_data('students.json')
 
 @app.get('/students/{student_id}')
-def get_student(student_id: str):
+def get_student(student_id: str = Path(..., description='Unique ID of student', examples=['S001'])):
     '''
     Returns details of specific student using it's ID
     Args:
@@ -37,7 +37,7 @@ def get_student(student_id: str):
     try:
         return students[student_id]
     except(KeyError):
-        return {'message': 'Student not found'}
+        raise HTTPException(404, f"Student wit ID {student_id} Not found!")
 
 def load_data(filename: str):
     '''
@@ -52,6 +52,6 @@ def load_data(filename: str):
             data = json.load(f)
             return data
     except(FileNotFoundError):
-        return {'message': "File does not exist!"}
+        raise HTTPException(404, "File does not exist!")
     except(Exception):
-        return {'message': 'Some error occured in server!'}
+        raise HTTPException(500, 'Some error occured in server!')
