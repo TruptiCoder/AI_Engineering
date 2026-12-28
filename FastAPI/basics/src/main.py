@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Path, Query
 import json
+import math
 
 app = FastAPI(
     title="FastAPI Basics",
@@ -79,6 +80,14 @@ def filter_students(course: str = Query(None)):
         raise HTTPException(404, f'No students found for course {course}')
     return filtered
 
+def students_to_list(data: json):
+    '''Converts students object into a list'''
+    students = []
+    for student_id, info in data.items():
+        info['id'] = student_id
+        students.append(info)
+    return students
+
 SORT_FIELDS = ['marks', 'age', 'name']
 SORT_ORDER = ['asc', 'desc']
 
@@ -102,14 +111,32 @@ def sort_students(
         raise HTTPException(400, f"Invalid order {order}, Choose from {SORT_ORDER}")
     
     data = load_data('students.json')
-    students = []
-    
-    for student_id, info in data.items():
-        info['id'] = student_id
-        students.append(info)
-        
+    students = students_to_list(data)
     reverse = order == 'desc'
+    
     sorted_students = sorted(students, key=lambda s: s[sort_by], reverse=reverse)
     
     return sorted_students
         
+@app.get('/paginate')        
+def get_students(
+    page: int = Query(0, ge=1),
+    limit: int = Query(2, ge=1, le=100)
+):
+    data = load_data('students.json')
+    students = students_to_list(data)
+    start = (page - 1) * limit
+    end = start + limit
+    total_students = len(students)
+    total_pages = math.ceil(total_students / limit)
+    
+    if page > total_pages:
+        raise HTTPException(400, f"page cannot be greater that {total_pages}")
+    
+    return {
+        'total_students': total_students,
+        'total_pages': total_pages,
+        'page': page,
+        'limit': limit,
+        'data': students[start:end]
+    }
