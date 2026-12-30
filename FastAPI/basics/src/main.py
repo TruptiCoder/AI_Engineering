@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Path, Query
 import json
 import math
+from src.models import Student
 
 app = FastAPI(
     title="FastAPI Basics",
@@ -140,3 +141,37 @@ def get_students(
         'limit': limit,
         'data': students[start:end]
     }
+
+def save_data(file_name: str, data: json) -> bool:
+    '''
+    Saves the data to the json file
+    Args:
+        file_name: name of the file eg. students.json
+        data: data which needs to be store (a dictionary)
+    Returns:
+        True if saved else false
+    '''
+    try:
+        with open(f'data/{file_name}', 'w') as f:
+            json.dump(data, f, indent=2)
+        return True
+    except(Exception):
+        return False
+    
+@app.post('/create', status_code=201)
+def create_student(student: Student):
+    '''
+    Create a new student
+    Args:
+        student: data of the student
+    '''
+    data = load_data('students.json')
+    
+    data[student.id] = student.model_dump(exclude='id, grade')
+    if save_data('students.json', data):
+        return {
+            'message': 'Student created successfully.',
+            'student': student
+        }
+    else:
+        raise HTTPException(500, "Student is not created! Try again!")

@@ -1,4 +1,5 @@
 from pydantic import BaseModel, Field, EmailStr, field_validator, computed_field
+import json
 
 # Without pydantic
 bad_student = {
@@ -73,3 +74,14 @@ print(type(s2)) # <class '__main__.Student'>
 s2_dict = s2.model_dump()
 print(type(s2_dict)) # <class 'dict'>
 print(s2_dict)
+
+# validation of objects
+print('----------Validation of objects-----------')
+with open('students.json', 'r') as file:
+    raw = json.load(file)
+
+for student_id, info in raw.items():
+    # **info means unpacking object
+    s = Student(id = student_id, **info)
+    Student.model_validate(s)
+    print(f'Validation of {student_id} done. Grade: {s.grade}')
