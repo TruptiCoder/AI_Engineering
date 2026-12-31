@@ -167,6 +167,9 @@ def create_student(student: Student):
     '''
     data = load_data('students.json')
     
+    if student.id in data:
+        raise HTTPException(400, f'Student with id {student.id} already exist.')
+    
     data[student.id] = student.model_dump(exclude='id, grade')
     if save_data('students.json', data):
         return {
