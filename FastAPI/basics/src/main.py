@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Path, Query
 import json
 import math
-from src.models import Student
+from src.models import Student, StudentUpdate
 
 app = FastAPI(
     title="FastAPI Basics",
@@ -178,3 +178,48 @@ def create_student(student: Student):
         }
     else:
         raise HTTPException(500, "Student is not created! Try again!")
+
+@app.put('/update/{student_id}')
+def update_student(
+    student_update: StudentUpdate,
+    student_id: str = Path(...)
+):
+    data = load_data('students.json')
+    
+    if student_id not in data:
+        raise HTTPException(404, f"Student with ID {student_id} not found")
+    
+    existing = data[student_id]
+    update = student_update.model_dump()
+    print(update)
+    for key, value in update.items():
+        if value is not None:
+            existing[key] = value
+
+    student = Student(id=student_id, **existing)
+    data[student_id] = student.model_dump(exclude=['id', 'grade'])
+
+    if save_data('students.json', data):
+        return {
+            'message': "Student updated successfully",
+            'updated_student': student
+        }
+    else:
+        raise HTTPException(500, 'Student could not be updated! Try again!')
+
+@app.delete('/delete/{student_id}')
+def delete_student(student_id: str):
+    data = load_data('students.json')
+    
+    if student_id not in data:
+        raise HTTPException (404, f'Student with ID {student_id} not found!')
+    
+    student = data[student_id]
+    del data[student_id]
+    if save_data('students.json', data):
+        return {
+            'message': "Student deleted successfully",
+            'deleted_student': student
+        }
+    else:
+        raise HTTPException(500, 'Student could not be updated! Try again!')
