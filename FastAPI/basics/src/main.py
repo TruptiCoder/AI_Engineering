@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, Path, Query
+from fastapi.middleware.cors import CORSMiddleware
 import json
 import math
 from src.models import Student, StudentUpdate
@@ -6,6 +7,14 @@ from src.models import Student, StudentUpdate
 app = FastAPI(
     title="FastAPI Basics",
     description="A beginner project to understand FastAPI endpoints."
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=['*'],
+    allow_credentials=True, # Allow cookies
+    allow_headers=['*'], # Authorization allow
+    allow_methods=['*']
 )
 
 @app.get('/')

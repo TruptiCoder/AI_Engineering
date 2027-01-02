@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Student Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><h1>Student register</h1></header>
+  <p id="status" role="status"></p>
+  <main>
+    <section>
+      <div class="bar">
+        <select id="view" aria-label="View">
+          <option value="page">Pages</option>
+          <option value="filter">Filter by course</option>
+          <option value="sort">Sort</option>
+          <option value="find">Find by ID</option>
+        </select>
+        <input id="query" placeholder="Course or ID" aria-label="Course or ID" hidden>
+        <select id="sortBy" aria-label="Sort by" hidden>
+          <option>marks</option><option>age</option><option>name</option>
+        </select>
+        <select id="order" aria-label="Order" hidden><option>asc</option><option>desc</option></select>
+        <button id="show">Show</button>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Email</th><th>Course</th><th>Marks</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="bar" id="pager">
+        <button id="prev">Previous</button><span id="pageInfo"></span><button id="next">Next</button>
+      </div>
+    </section>
+    <form id="form">
+      <h2 id="formTitle">Add student</h2>
+      <label>ID <input name="id" required></label>
+      <label>Name <input name="name" required minlength="2" maxlength="50"></label>
+      <label>Age <input name="age" type="number" min="0" max="100" required></label>
+      <label>Email <input name="email" type="email" required></label>
+      <label>Course <input name="course" required maxlength="50"></label>
+      <label>Marks <input name="marks" type="number" min="0" max="100" required></label>
+      <button>Save student</button>
+      <button type="reset">Clear</button>
+    </form>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
