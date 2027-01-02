@@ -190,10 +190,9 @@ def update_student(
         raise HTTPException(404, f"Student with ID {student_id} not found")
     
     existing = data[student_id]
-    update = student_update.model_dump()
+    update = student_update.model_dump(exclude_unset=True)
     print(update)
     for key, value in update.items():
-        if value is not None:
             existing[key] = value
 
     student = Student(id=student_id, **existing)
